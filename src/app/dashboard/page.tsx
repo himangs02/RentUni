@@ -81,7 +81,7 @@ export default function DashboardPage() {
 
   // Delete listing
   const handleDeleteItem = async (itemId: string) => {
-    if (!confirm('Are you sure you want to delete this listing from CampusCloset?')) return;
+    if (!confirm('Are you sure you want to delete this listing from Second Life?')) return;
     setActionLoadingId(itemId);
     try {
       const res = await fetch(`/api/items/${itemId}`, { method: 'DELETE' });

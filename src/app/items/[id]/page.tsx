@@ -26,7 +26,17 @@ import {
   Tag,
   Info,
   ChevronRight,
+  Brain,
+  Sparkles,
 } from 'lucide-react';
+import {
+  estimateMarketPrice,
+  extractTokens,
+  PriceSuggestionResult,
+  rankItemsAdaptively,
+  RankedItemResult,
+} from '@/lib/adaptiveMlEngine';
+import { recordMlSignal } from '@/lib/mlClient';
 
 export default function ItemDetailsPage({
   params,
@@ -42,6 +52,8 @@ export default function ItemDetailsPage({
   const [relatedItems, setRelatedItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [mlMatch, setMlMatch] = useState<RankedItemResult | null>(null);
+  const [marketEstimate, setMarketEstimate] = useState<PriceSuggestionResult | null>(null);
 
   // Modals state
   const [rentalModalOpen, setRentalModalOpen] = useState(false);
@@ -66,8 +78,24 @@ export default function ItemDetailsPage({
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.item) {
-          setItem(data.item);
-          setRelatedItems(data.relatedItems || []);
+          const loadedItem: Item = data.item;
+          const related: Item[] = data.relatedItems || [];
+          setItem(loadedItem);
+          setRelatedItems(related);
+
+          const updatedProfile = recordMlSignal({
+            type: 'view',
+            itemId: loadedItem.id,
+            category: loadedItem.category,
+            listingType: loadedItem.listingType,
+            condition: loadedItem.condition,
+            price: loadedItem.listingType === 'RENT' ? loadedItem.rentalRate : loadedItem.price,
+            keywords: extractTokens(`${loadedItem.title} ${loadedItem.description}`),
+            university: loadedItem.seller?.university,
+          });
+          const ranked = rankItemsAdaptively([loadedItem, ...related], updatedProfile);
+          setMlMatch(ranked.find((r) => r.item.id === loadedItem.id) || null);
+          setMarketEstimate(estimateMarketPrice(loadedItem, [loadedItem, ...related]));
         }
       })
       .catch((err) => console.error('Failed to load item:', err))
@@ -274,6 +302,41 @@ export default function ItemDetailsPage({
                 </div>
               )}
             </div>
+
+            {/* Adaptive ML Market & Match Insight */}
+            {mlMatch && marketEstimate && (
+              <div className="p-3.5 rounded-2xl bg-sky-950/30 border border-sky-500/25 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-sky-300 flex items-center gap-1.5">
+                    <Brain className="w-3.5 h-3.5" />
+                    Adaptive ML Insight
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30 flex items-center gap-1">
+                    <Sparkles className="w-2.5 h-2.5" />
+                    {mlMatch.score}% Match
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                  <div className="p-2 rounded-xl bg-zinc-950/60 border border-white/5">
+                    <span className="text-zinc-500 block">Deal Rating</span>
+                    <span className="font-bold text-emerald-300">{mlMatch.dealLabel}</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-zinc-950/60 border border-white/5">
+                    <span className="text-zinc-500 block">Est. Market</span>
+                    <span className="font-bold text-white">{formatPrice(marketEstimate.suggestedPrice)}</span>
+                  </div>
+                  <div className="p-2 rounded-xl bg-zinc-950/60 border border-white/5">
+                    <span className="text-zinc-500 block">Demand</span>
+                    <span className="font-bold text-sky-300">{marketEstimate.demandLabel}</span>
+                  </div>
+                </div>
+                {mlMatch.reasons.length > 0 && (
+                  <p className="text-[11px] text-zinc-400">
+                    Why for you: {mlMatch.reasons.join(' • ')}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* If Rent: Quick Duration Preview */}
             {item.listingType === 'RENT' && (

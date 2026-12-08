@@ -95,6 +95,7 @@ export default function FilterBar({
             onChange={(e) => setSelectedSort(e.target.value)}
             className="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 focus:outline-none cursor-pointer"
           >
+            <option value="adaptive">Adaptive ML (For You)</option>
             <option value="newest">Newest Listed</option>
             <option value="popular">Most Viewed</option>
             <option value="price_asc">Price: Low to High</option>

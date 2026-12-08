@@ -1,4 +1,4 @@
-# CampusCloset 🎓
+# Second Life 🎓
 
 A full-stack peer-to-peer (P2P) student rental and marketplace web application designed specifically for university campuses. Graduating seniors moving out or renting apartments can list dorm gear, appliances, study tables, mattresses, and textbooks to juniors moving in — supporting both **Rental** (daily/monthly with security deposit) and **Sale** (permanent purchase) transactions.
 

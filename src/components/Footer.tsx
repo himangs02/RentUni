@@ -51,7 +51,7 @@ export default function Footer() {
           <div className="w-6 h-6 rounded-md bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
             <GraduationCap className="w-4 h-4" />
           </div>
-          <span className="text-sm font-semibold text-zinc-200">CampusCloset</span>
+          <span className="text-sm font-semibold text-zinc-200">Second Life</span>
           <span className="text-zinc-600">|</span>
           <span className="text-zinc-500">P2P Campus Marketplace & Rental Platform</span>
         </div>

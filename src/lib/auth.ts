@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import prisma from './prisma';
 import { INITIAL_USERS } from './mockData';
 
-const SECRET_KEY = process.env.JWT_SECRET || 'campuscloset_super_secret_jwt_key_2025_fallback';
+const SECRET_KEY = process.env.JWT_SECRET || 'secondlife_super_secret_jwt_key_2025_fallback';
 const key = new TextEncoder().encode(SECRET_KEY);
 
 export interface TokenPayload {
@@ -33,7 +33,7 @@ export async function verifySessionToken(token: string): Promise<TokenPayload | 
 export async function getCurrentUser() {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get('campuscloset_token')?.value;
+    const token = cookieStore.get('secondlife_token')?.value;
     if (!token) return null;
 
     const decoded = await verifySessionToken(token);
