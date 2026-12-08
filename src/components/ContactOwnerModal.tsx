@@ -31,7 +31,7 @@ export default function ContactOwnerModal({ item, isOpen, onClose }: ContactOwne
   // WhatsApp prefilled message
   const sellerPhone = item.seller?.phone?.replace(/[^0-9]/g, '') || '16505550142';
   const whatsappPreFilled = encodeURIComponent(
-    `Hi ${item.seller?.name || 'there'}! I saw your "${item.title}" on CampusCloset. Is it still available to ${
+    `Hi ${item.seller?.name || 'there'}! I saw your "${item.title}" on Second Life. Is it still available to ${
       item.listingType === 'RENT' ? 'rent' : 'buy'
     }?`
   );
@@ -154,7 +154,7 @@ export default function ContactOwnerModal({ item, isOpen, onClose }: ContactOwne
                 Connect directly on WhatsApp to coordinate convenient dorm pickup times, view extra photos, or negotiate lease durations.
               </p>
               <div className="p-3 rounded-lg bg-zinc-900 border border-white/5 text-xs text-zinc-300 italic">
-                &ldquo;Hi {item.seller?.name}! I saw your &quot;{item.title}&quot; on CampusCloset. Is it still available to {item.listingType === 'RENT' ? 'rent' : 'buy'}?&rdquo;
+                &ldquo;Hi {item.seller?.name}! I saw your &quot;{item.title}&quot; on Second Life. Is it still available to {item.listingType === 'RENT' ? 'rent' : 'buy'}?&rdquo;
               </div>
             </div>
 

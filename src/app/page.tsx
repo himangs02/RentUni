@@ -1,12 +1,22 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import HeroBanner from '@/components/HeroBanner';
 import FilterBar from '@/components/FilterBar';
-import ItemCard from '@/components/ItemCard';
+import ItemCard, { ItemMlMeta } from '@/components/ItemCard';
 import { Item } from '@/types';
-import { PackageOpen, RotateCcw } from 'lucide-react';
+import { PackageOpen, RotateCcw, Sparkles, Brain } from 'lucide-react';
+import {
+  AdaptiveUserProfile,
+  extractTokens,
+  rankItemsAdaptively,
+} from '@/lib/adaptiveMlEngine';
+import {
+  getClientMlProfile,
+  recordMlSignal,
+  resetClientMlProfile,
+} from '@/lib/mlClient';
 
 function ExploreContent() {
   const searchParams = useSearchParams();
@@ -19,8 +29,13 @@ function ExploreContent() {
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [listingType, setListingType] = useState(searchParams.get('type') || 'all');
   const [condition, setCondition] = useState('all');
-  const [sort, setSort] = useState('newest');
+  const [sort, setSort] = useState('adaptive');
   const [university, setUniversity] = useState(searchParams.get('university') || '');
+  const [mlProfile, setMlProfile] = useState<AdaptiveUserProfile | null>(null);
+
+  useEffect(() => {
+    setMlProfile(getClientMlProfile());
+  }, []);
 
   useEffect(() => {
     const uni = searchParams.get('university');
@@ -58,15 +73,83 @@ function ExploreContent() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (searchQuery.trim()) {
+      const updated = recordMlSignal({
+        type: 'search',
+        keywords: extractTokens(searchQuery),
+        category: category !== 'all' ? category : undefined,
+        listingType: listingType !== 'all' ? listingType : undefined,
+      });
+      setMlProfile(updated);
+    }
     fetchItems();
   };
+
+  const handleCategoryChange = (cat: string) => {
+    setCategory(cat);
+    if (cat !== 'all') {
+      setMlProfile(recordMlSignal({ type: 'filter', category: cat }));
+    }
+  };
+
+  const handleTypeChange = (type: string) => {
+    setListingType(type);
+    if (type !== 'all') {
+      setMlProfile(recordMlSignal({ type: 'filter', listingType: type }));
+    }
+  };
+
+  const handleItemClick = (item: Item) => {
+    const updated = recordMlSignal({
+      type: 'click',
+      itemId: item.id,
+      category: item.category,
+      listingType: item.listingType,
+      condition: item.condition,
+      price: item.listingType === 'RENT' ? item.rentalRate : item.price,
+      keywords: extractTokens(`${item.title} ${item.description}`),
+      university: item.seller?.university,
+    });
+    setMlProfile(updated);
+  };
+
+  const handleResetMl = () => {
+    setMlProfile(resetClientMlProfile());
+  };
+
+  const rankedItems = useMemo(() => {
+    if (!mlProfile || items.length === 0) {
+      return items.map((item) => ({ item, mlMeta: undefined as ItemMlMeta | undefined }));
+    }
+    const ranked = rankItemsAdaptively(items, mlProfile, searchQuery);
+    if (sort === 'adaptive') {
+      return ranked.map((r) => ({
+        item: r.item,
+        mlMeta: { score: r.score, reasons: r.reasons, dealLabel: r.dealLabel } as ItemMlMeta,
+      }));
+    }
+    const metaById = new Map(
+      ranked.map((r) => [
+        r.item.id,
+        { score: r.score, reasons: r.reasons, dealLabel: r.dealLabel } as ItemMlMeta,
+      ])
+    );
+    return items.map((item) => ({ item, mlMeta: metaById.get(item.id) }));
+  }, [items, mlProfile, searchQuery, sort]);
+
+  const topAffinity = useMemo(() => {
+    if (!mlProfile) return 'Appliances';
+    return (
+      Object.entries(mlProfile.categoryWeights).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Appliances'
+    );
+  }, [mlProfile]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setCategory('all');
     setListingType('all');
     setCondition('all');
-    setSort('newest');
+    setSort('adaptive');
     setUniversity('');
   };
 
@@ -86,15 +169,45 @@ function ExploreContent() {
         {/* Category & Filter Pills matching the screenshot */}
         <FilterBar
           selectedCategory={category}
-          setSelectedCategory={setCategory}
+          setSelectedCategory={handleCategoryChange}
           selectedType={listingType}
-          setSelectedType={setListingType}
+          setSelectedType={handleTypeChange}
           selectedCondition={condition}
           setSelectedCondition={setCondition}
           selectedSort={sort}
           setSelectedSort={setSort}
           itemCount={items.length}
         />
+
+        {/* Adaptive ML Engine Status Strip */}
+        {mlProfile && (
+          <div className="mb-5 px-3.5 py-2.5 rounded-2xl bg-slate-900/70 border border-sky-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-slate-300">
+              <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400">
+                <Brain className="w-3.5 h-3.5" />
+              </div>
+              <span className="font-semibold text-white flex items-center gap-1">
+                Adaptive ML Engine
+                <Sparkles className="w-3 h-3 text-sky-400" />
+              </span>
+              <span className="text-slate-500 hidden sm:inline">•</span>
+              <span className="text-slate-400 text-[11px]">
+                {mlProfile.totalSignals > 0
+                  ? `Learned from ${mlProfile.totalSignals} signal${mlProfile.totalSignals === 1 ? '' : 's'} • Top affinity: ${topAffinity}`
+                  : 'Personalizing live as you search, filter & browse'}
+              </span>
+            </div>
+            {mlProfile.totalSignals > 0 && (
+              <button
+                type="button"
+                onClick={handleResetMl}
+                className="text-[11px] font-semibold text-slate-400 hover:text-sky-400 transition-colors"
+              >
+                Reset Preferences
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Listings Grid: 2 columns on mobile (as in the phone mockup!), 3 on tablet, 4 on desktop */}
         {loading ? (
@@ -134,8 +247,13 @@ function ExploreContent() {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-            {items.map((item) => (
-              <ItemCard key={item.id} item={item} />
+            {rankedItems.map(({ item, mlMeta }) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                mlMeta={mlMeta}
+                onItemClick={() => handleItemClick(item)}
+              />
             ))}
           </div>
         )}
@@ -149,7 +267,7 @@ export default function Home() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center text-slate-400">
-          Loading CampusCloset...
+          Loading Second Life...
         </div>
       }
     >

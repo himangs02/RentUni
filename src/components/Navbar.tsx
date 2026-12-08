@@ -45,7 +45,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-slate-700/60 bg-[#0f172a]/95 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Left: University Crest [U] + CampusCloset Logo */}
+        {/* Left: University Crest [U] + Second Life Logo */}
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2.5 group">
             {/* The distinctive [U] crest badge from the reference mockup */}
@@ -56,7 +56,7 @@ export default function Navbar() {
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-extrabold tracking-tight text-white flex items-center">
-                Campus<span className="text-sky-400">Closet</span>
+                Second <span className="text-sky-400">Life</span>
               </span>
               <span className="text-[10px] text-slate-400 font-semibold -mt-1 tracking-wider uppercase hidden sm:block">
                 P2P Student Marketplace

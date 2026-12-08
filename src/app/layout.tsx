@@ -7,7 +7,7 @@ import AuthModal from '@/components/AuthModal';
 import BottomNav from '@/components/BottomNav';
 
 export const metadata: Metadata = {
-  title: 'CampusCloset - P2P Student Rental & Marketplace',
+  title: 'Second Life - P2P Student Rental & Marketplace',
   description:
     'The premier peer-to-peer campus marketplace for university students. Rent dorm fridges, chairs, and textbooks or sell your gear to juniors before moving out.',
 };

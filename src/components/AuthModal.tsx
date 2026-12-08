@@ -79,7 +79,7 @@ export default function AuthModal() {
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">CampusCloset Student Access</h3>
+              <h3 className="text-base font-bold text-white">Second Life Student Access</h3>
               <p className="text-xs text-zinc-400">P2P rentals & purchases for college campuses</p>
             </div>
           </div>
@@ -281,7 +281,7 @@ export default function AuthModal() {
               disabled={loading}
               className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all disabled:opacity-50"
             >
-              {loading ? 'Authenticating...' : 'Sign In to CampusCloset'}
+              {loading ? 'Authenticating...' : 'Sign In to Second Life'}
             </button>
           </form>
         )}
@@ -384,7 +384,7 @@ export default function AuthModal() {
               disabled={loading}
               className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-sm shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all disabled:opacity-50"
             >
-              {loading ? 'Creating Account...' : 'Join CampusCloset'}
+              {loading ? 'Creating Account...' : 'Join Second Life'}
             </button>
           </form>
         )}

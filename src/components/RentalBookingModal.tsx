@@ -236,7 +236,7 @@ export default function RentalBookingModal({ item, isOpen, onClose }: RentalBook
             <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/20 flex items-start gap-2.5 text-[11px] text-emerald-300">
               <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
               <span>
-                <strong>CampusCloset Deposit Guarantee:</strong> Your deposit is held securely and
+                <strong>Second Life Deposit Guarantee:</strong> Your deposit is held securely and
                 refunded in full upon safe return of the item.
               </span>
             </div>

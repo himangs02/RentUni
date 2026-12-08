@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Starting CampusCloset seed...');
+  console.log('🌱 Starting Second Life seed...');
 
   // Clean existing data
   await prisma.inquiry.deleteMany();
